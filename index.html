@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wer hat die dümmste Antwort?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050508;
+      --bg-elevated: #111118;
+      --accent: #2f2f39;
+      --accent-soft: #1b1b23;
+      --border-subtle: #3a3a40;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --danger: #f97373;
+      --shadow-soft: 0 20px 50px rgba(0, 0, 0, 0.7);
+      --radius-lg: 22px;
+      --radius-md: 12px;
+      --transition-fast: 0.18s ease-out;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #1c1c24 0, #02010a 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1000px;
+      background: linear-gradient(145deg, #111116, #050508);
+      border-radius: 28px;
+      padding: 18px 18px 10px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-pill {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #f9fafb, #303038);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #020617;
+      box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.4),
+        0 16px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .title-block h1 {
+      font-size: 19px;
+      letter-spacing: 0.04em;
+    }
+
+    .title-block p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .ghost-btn,
+    .primary-btn,
+    .small-btn {
+      cursor: pointer;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      padding: 7px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: none;
+      color: inherit;
+      transition: background var(--transition-fast), border-color var(--transition-fast),
+        transform var(--transition-fast), box-shadow var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .ghost-btn {
+      border-color: var(--accent);
+      background: rgba(24, 24, 27, 0.85);
+      color: var(--text-muted);
+    }
+
+    .ghost-btn:hover {
+      border-color: #4b5563;
+      background: rgba(39, 39, 45, 0.95);
+      color: var(--text-main);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #f9fafb, #a1a1aa);
+      color: #020617;
+      font-weight: 600;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8);
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.95);
+    }
+
+    .small-btn {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-color: var(--accent);
+      background: rgba(27, 27, 35, 0.95);
+      color: var(--text-muted);
+    }
+
+    .small-btn:hover {
+      background: rgba(39, 39, 47, 0.95);
+      color: var(--text-main);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 840px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #171720 0, #050508 60%);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      padding: 16px 16px 12px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at top right,
+        rgba(148, 163, 184, 0.16),
+        transparent 55%
+      );
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: rgba(15, 23, 42, 0.9);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .home-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .home-title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .home-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--text-muted);
+    }
+
+    .setup-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .field-label {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent);
+      background: rgba(10, 10, 16, 0.95);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast);
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus {
+      border-color: #a1a1aa;
+      box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.5);
+      background: rgba(20, 20, 28, 0.95);
+    }
+
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .player-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .player-input-row span {
+      font-size: 12px;
+      width: 22px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .chips-row {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--accent);
+      font-size: 11px;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      transition: background var(--transition-fast), color var(--transition-fast),
+        border-color var(--transition-fast);
+    }
+
+    .chip span {
+      margin-left: 4px;
+      opacity: 0.6;
+    }
+
+    .chip.active {
+      background: #f9fafb;
+      color: #020617;
+      border-color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    /* GAME VIEW */
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(180px, 0.9fr);
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 780px) {
+      .game-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .question-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .question-main-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .question-box {
+      border-radius: 18px;
+      background: radial-gradient(circle at top, #181824, #050508 60%);
+      border: 1px solid var(--accent);
+      padding: 20px 18px;
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 22px;
+      line-height: 1.4;
+    }
+
+    .question-placeholder {
+      font-size: 16px;
+      color: var(--text-muted);
+    }
+
+    .question-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timer-panel {
+      border-radius: 18px;
+      background: radial-gradient(circle at top, #181824, #050508 60%);
+      border: 1px solid var(--accent);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .timer-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    .timer-mode {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .question-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .players-grid {
+      margin-top: 10px;
+      border-radius: 16px;
+      background: rgba(7, 7, 11, 0.95);
+      border: 1px solid var(--accent);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .players-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(15, 15, 22, 0.95);
+      border: 1px solid var(--accent-soft);
+      font-size: 13px;
+    }
+
+    .player-row.out {
+      opacity: 0.35;
+      border-style: dashed;
+    }
+
+    .player-name {
+      font-weight: 500;
+    }
+
+    .life-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .life-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 250, 252, 0.4);
+      background: rgba(148, 163, 184, 0.15);
+    }
+
+    .life-dot.full {
+      background: #f97316;
+      border-color: rgba(251, 146, 60, 0.9);
+      box-shadow: 0 0 14px rgba(251, 146, 60, 0.7);
+    }
+
+    .status-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(22, 163, 74, 0.5);
+      background: rgba(22, 163, 74, 0.1);
+      color: #bbf7d0;
+    }
+
+    .status-pill.idle {
+      border-color: rgba(120, 113, 108, 0.7);
+      background: rgba(120, 113, 108, 0.18);
+      color: #e5e7eb;
+    }
+
+    .status-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 6px;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .imprint-note {
+      font-variant-numeric: tabular-nums;
+      opacity: 0.75;
+    }
+
+    /* Answer Overlay */
+
+    .answer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .answer-dialog {
+      max-width: 520px;
+      width: 100%;
+      background: radial-gradient(circle at top, #181824, #050508 70%);
+      border-radius: 20px;
+      padding: 18px 18px 14px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .answer-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .answer-text {
+      font-size: 18px;
+      line-height: 1.4;
+    }
+
+    .answer-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo-pill">QA</div>
+        <div class="title-block">
+          <h1>Wer hat die dümmste Antwort?</h1>
+          <p>Fragen, Timer & Leben – alles auf einem Board.</p>
+        </div>
+      </div>
+      <button id="homeButton" class="ghost-btn">Start</button>
+    </header>
+
+    <main>
+      <!-- Hauptkarte: Setup & Game -->
+      <section class="card">
+        <!-- HOME -->
+        <div id="homeScreen" class="home-screen">
+          <div>
+            <div class="card-title">Lobby</div>
+          </div>
+          <div>
+            <div class="home-title">Ready für dumme Antworten?</div>
+            <p class="home-subtitle">
+              Das Tool zieht euch Fragen, setzt den Timer und trackt die Leben.
+            </p>
+            <div class="tag-row">
+              <span class="tag">Allgemeinwissen (fortgeschritten)</span>
+              <span class="tag">Schätzfragen (Stechen)</span>
+              <span class="tag">3 Leben pro Spieler</span>
+              <span class="tag">45 Sek. pro Person</span>
+            </div>
+          </div>
+          <div>
+            <button id="openSetup" class="primary-btn">Spiel einrichten</button>
+          </div>
+        </div>
+
+        <!-- SETUP -->
+        <div id="setupScreen" class="hidden">
+          <div class="card-header">
+            <div class="card-title">Setup</div>
+            <span class="badge">Konfiguration</span>
+          </div>
+
+          <div class="setup-form">
+            <div class="field-group">
+              <label class="field-label" for="playerCount">Spieleranzahl</label>
+              <input id="playerCount" type="number" min="2" max="12" value="4" />
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Fragentyp zum Start</span>
+              <div class="chips-row">
+                <button type="button" class="chip active" id="chipGeneral" data-mode="general">
+                  Allgemeinwissen
+                </button>
+                <button type="button" class="chip" id="chipEstimate" data-mode="estimate">
+                  Schätzfragen
+                </button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Spielernamen</span>
+              <div id="playersInputs" class="players-list"></div>
+            </div>
+
+            <div class="button-row">
+              <button id="startGame" class="primary-btn">Spiel starten</button>
+              <button id="cancelSetup" class="ghost-btn">Abbrechen</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GAME -->
+        <div id="gameScreen" class="hidden">
+          <div class="card-header">
+            <div class="card-title" id="modeLabel">Modus: Allgemeinwissen</div>
+          </div>
+
+          <div class="game-layout">
+            <div class="question-panel">
+              <div class="question-main-label">Frage</div>
+              <div id="questionBox" class="question-box">
+                <span class="question-placeholder">
+                  Klick auf „Nächste Frage“, um zu starten.
+                </span>
+              </div>
+
+              <div class="question-controls">
+                <button id="nextQuestion" class="primary-btn">Nächste Frage</button>
+                <button id="showAnswer" class="ghost-btn">Antwort anzeigen</button>
+                <button id="switchModeInGame" class="small-btn">
+                  Wechsel Schätzen / Wissen
+                </button>
+              </div>
+
+              <div class="question-meta-row">
+                <span id="questionPoolLabel">Allgemeinwissen</span>
+                <span><span id="questionCounter">0</span> Fragen</span>
+              </div>
+            </div>
+
+            <div class="timer-panel">
+              <div class="timer-label">Timer</div>
+              <div id="timerDisplay" class="timer-display">00:00</div>
+              <div id="timerModeText" class="timer-mode">
+                Wartet auf Start
+              </div>
+              <div class="timer-controls">
+                <button id="startTimer" class="small-btn">Start</button>
+                <button id="pauseTimer" class="small-btn">Pause</button>
+                <button id="resetTimer" class="small-btn">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="players-grid" id="playersGrid">
+            <div class="players-header">
+              <span>Spieler & Leben</span>
+              <span id="playersInfo" style="font-size:11px;color:var(--text-muted);"></span>
+            </div>
+            <!-- Spieler-Rows kommen per JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Status rechts -->
+      <aside class="card">
+        <div class="card-header">
+          <div class="card-title">Status</div>
+          <span id="statusPill" class="status-pill idle">Standby</span>
+        </div>
+        <div class="status-block">
+          <div class="status-line">
+            <span>Modus</span>
+            <span id="statusModeText">–</span>
+          </div>
+          <div class="status-line">
+            <span>Spieler</span>
+            <span id="statusPlayers">–</span>
+          </div>
+          <div class="status-line">
+            <span>Rundenzeit</span>
+            <span id="statusTimer">–</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <span>Impressum: Verantwortlich für Chaos & Lachen – eure Runde.</span>
+      <span class="imprint-note">6–7</span>
+    </footer>
+  </div>
+
+  <!-- Answer Overlay -->
+  <div id="answerOverlay" class="answer-overlay hidden">
+    <div class="answer-dialog">
+      <div class="answer-title">Lösung</div>
+      <div id="answerText" class="answer-text">
+        –
+      </div>
+      <div class="answer-footer">
+        <button id="closeAnswer" class="ghost-btn">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------
+    // Fragen mit Antworten – FORTGESCHRITTEN
+    // -------------------------------
+    const generalQuestions = [
+      // Geschichte / Politik
+      {
+        question: "Welcher Vertrag beendete 1919 offiziell den Ersten Weltkrieg?",
+        answer: "Der Versailler Vertrag (1919)."
+      },
+      {
+        question: "Wie heißt das politische System, in dem die Gewaltenteilung (Legislative, Exekutive, Judikative) verfassungsrechtlich verankert ist?",
+        answer: "Die parlamentarische Demokratie bzw. rechtsstaatliche Demokratie."
+      },
+      {
+        question: "In welchem Jahr wurde die Weimarer Republik ausgerufen?",
+        answer: "1918 (am 9. November)."
+      },
+      {
+        question: "Welche Krise der Weltwirtschaft begann 1929 mit dem Börsencrash an der Wall Street?",
+        answer: "Die Weltwirtschaftskrise von 1929."
+      },
+      {
+        question: "Wie heißt der philosophische Ansatz, der behauptet, dass nur das messbare, materielle Sein real ist?",
+        answer: "Materialismus."
+      },
+      {
+        question: "Welches antike Staatswesen gilt als Wiege der direkten Demokratie?",
+        answer: "Die Polis Athen im antiken Griechenland."
+      },
+      {
+        question: "Welche politische Ideologie stellt Klassenkampf und Abschaffung des Privateigentums an Produktionsmitteln in den Mittelpunkt?",
+        answer: "Der Kommunismus (bzw. Marxismus)."
+      },
+      {
+        question: "Wie heißt der Prozess der Entkolonialisierung nach dem Zweiten Weltkrieg in einem Wort?",
+        answer: "Dekolonisation."
+      },
+      {
+        question: "Welches Ereignis markiert symbolisch den Beginn der Französischen Revolution?",
+        answer: "Der Sturm auf die Bastille am 14. Juli 1789."
+      },
+      {
+        question: "Wie nennt man die politische Theorie, nach der die Staatsgewalt vom Volk ausgeht („Alle Staatsgewalt geht vom Volke aus“)?",
+        answer: "Volkssouveränität."
+      },
+
+      // Physik
+      {
+        question: "Wie heißt die physikalische Größe, die in Newton gemessen wird?",
+        answer: "Die Kraft."
+      },
+      {
+        question: "Welcher physikalische Effekt beschreibt, dass bewegte Uhren langsamer gehen als ruhende (aus Sicht eines Beobachters)?",
+        answer: "Die Zeitdilatation (Spezielle Relativitätstheorie)."
+      },
+      {
+        question: "Wie lautet das Ohmsche Gesetz in Symbolschreibweise?",
+        answer: "U = R · I (Spannung = Widerstand mal Stromstärke)."
+      },
+      {
+        question: "Wie nennt man die minimal mögliche Temperatur bei −273,15 °C?",
+        answer: "Der absolute Nullpunkt (0 Kelvin)."
+      },
+      {
+        question: "Welche Kraft wirkt als Zentralkraft auf einen Satelliten in einer Kreisbahn um die Erde?",
+        answer: "Die Gravitationskraft der Erde."
+      },
+      {
+        question: "Wie nennt man den Energieerhaltungssatz, der besagt, dass Energie weder geschaffen noch vernichtet werden kann?",
+        answer: "Erster Hauptsatz der Thermodynamik (Energieerhaltung)."
+      },
+      {
+        question: "Welche Strahlungsart besteht aus Heliumkernen und wird stark von Papier abgeschirmt?",
+        answer: "Alpha-Strahlung (α-Strahlung)."
+      },
+      {
+        question: "Welcher Teilchenverbund ist elektrisch neutral: Proton, Neutron oder Atom?",
+        answer: "Ein Atom ist insgesamt elektrisch neutral (gleiche Zahl Protonen und Elektronen)."
+      },
+      {
+        question: "Wie nennt man das Verhältnis von abgegebener zu aufgenommener Energie bei einem technischen System in Prozent?",
+        answer: "Den Wirkungsgrad."
+      },
+      {
+        question: "Welches physikalische Gesetz beschreibt, dass jede Kraft eine gleich große, entgegengesetzt gerichtete Gegenkraft besitzt?",
+        answer: "Das dritte Newtonsche Axiom (Actio = Reactio)."
+      },
+
+      // Chemie
+      {
+        question: "Wie lautet die Summenformel von Schwefelsäure?",
+        answer: "H₂SO₄."
+      },
+      {
+        question: "Wie nennt man die Teilchen, die in einer wässrigen Lösung für den sauren Charakter verantwortlich sind?",
+        answer: "Oxonium-Ionen (H₃O⁺), umgangssprachlich Protonen (H⁺)."
+      },
+      {
+        question: "Welche Bindungsart liegt vor, wenn Elektronen zwischen Atomen geteilt werden?",
+        answer: "Eine Atombindung (kovalente Bindung)."
+      },
+      {
+        question: "Wie nennt man Stoffe, die den pH-Wert stabil halten, wenn Säure oder Base zugegeben wird?",
+        answer: "Pufferlösungen (Puffer)."
+      },
+      {
+        question: "Wie heißt das Modell, das Atome als Kugeln mit Elektronenschalen beschreibt (Schulmodell)?",
+        answer: "Das Bohrsche Atommodell."
+      },
+      {
+        question: "Welche Stoffklasse entsteht typischerweise bei der Reaktion von Carbonsäuren mit Alkoholen?",
+        answer: "Ester."
+      },
+      {
+        question: "Wie nennt man die Reaktion, bei der ein Stoff Elektronen abgibt?",
+        answer: "Oxidation."
+      },
+      {
+        question: "Welches Gas entsteht bei der Reaktion von unedlen Metallen mit Salzsäure?",
+        answer: "Wasserstoff (H₂)."
+      },
+      {
+        question: "Wie nennt man eine Reaktion, bei der ein Stoff gleichzeitig oxidiert und reduziert wird?",
+        answer: "Disproportionierung."
+      },
+      {
+        question: "Wie lautet der pH-Wert einer neutralen Lösung bei 25 °C?",
+        answer: "pH = 7."
+      },
+
+      // Biologie
+      {
+        question: "Wie nennt man die Zellorganellen, in denen die Zellatmung hauptsächlich stattfindet?",
+        answer: "Mitochondrien."
+      },
+      {
+        question: "Welches Molekül speichert kurzfristig Energie in Zellen und wird oft als „Energie-Währung“ bezeichnet?",
+        answer: "ATP (Adenosintriphosphat)."
+      },
+      {
+        question: "Wie lautet der Fachbegriff für die Verdopplung der DNA vor der Zellteilung?",
+        answer: "DNA-Replikation."
+      },
+      {
+        question: "Welche Basenpaarung ist in der DNA korrekt: Adenin–Thymin oder Adenin–Cytosin?",
+        answer: "Adenin–Thymin."
+      },
+      {
+        question: "Wie nennt man die Zellteilung, bei der aus einer Zelle vier genetisch unterschiedliche Geschlechtszellen entstehen?",
+        answer: "Meiose."
+      },
+      {
+        question: "Welcher Fachbegriff beschreibt die Gesamtheit aller Gene eines Organismus?",
+        answer: "Genom."
+      },
+      {
+        question: "Wie heißt das Hormon, das den Blutzuckerspiegel senkt?",
+        answer: "Insulin."
+      },
+      {
+        question: "Welches System im menschlichen Körper ist hauptsächlich für die Immunabwehr zuständig?",
+        answer: "Das Immunsystem (u. a. Lymphsystem, weiße Blutkörperchen)."
+      },
+      {
+        question: "Wie nennt man die Fähigkeit eines Organismus, seine inneren Bedingungen trotz Umweltveränderungen konstant zu halten?",
+        answer: "Homöostase."
+      },
+      {
+        question: "Welcher Naturwissenschaftler formulierte die Evolutionstheorie durch natürliche Selektion?",
+        answer: "Charles Darwin."
+      },
+
+      // Geografie / Wirtschaft
+      {
+        question: "Wie nennt man die wirtschaftliche Verflechtung der Welt über Handel, Kapital und Informationen?",
+        answer: "Globalisierung."
+      },
+      {
+        question: "Welcher Begriff beschreibt das Verhältnis von Exporten zu Importen eines Landes?",
+        answer: "Die Handelsbilanz."
+      },
+      {
+        question: "Welche Klimazone herrscht typischerweise rund um den Äquator?",
+        answer: "Tropisches Klima (immerfeucht, heiß)."
+      },
+      {
+        question: "Wie nennt man Staaten, deren wirtschaftliche Entwicklung zwischen Entwicklungs- und Industrieländern liegt (z. B. Brasilien, Indien)?",
+        answer: "Schwellenländer."
+      },
+      {
+        question: "Welcher Kontinent hat gemessen an der Bevölkerung das stärkste Wachstumstempo?",
+        answer: "Afrika (stark wachsend, Stand letzte Jahrzehnte)."
+      },
+      {
+        question: "Wie heißt die Wirtschaftsform, in der Angebot und Nachfrage den Preis bestimmen und Eigentum überwiegend privat ist?",
+        answer: "Marktwirtschaft (bzw. freie Marktwirtschaft / soziale Marktwirtschaft)."
+      },
+      {
+        question: "Wie nennt man die allgemeine, anhaltende Steigerung des Preisniveaus in einer Volkswirtschaft?",
+        answer: "Inflation."
+      },
+      {
+        question: "Welches Wirtschaftsprinzip beschreibt, dass Unternehmen mit minimalem Mitteleinsatz ein gegebenes Ziel erreichen wollen?",
+        answer: "Minimumprinzip (oder auch Sparprinzip)."
+      },
+      {
+        question: "Welche Stadt gilt als wichtigstes globale Finanzzentrum in Europa neben London?",
+        answer: "Frankfurt am Main (Sitz der EZB)."
+      },
+      {
+        question: "Welches Land hat die größte Volkswirtschaft der Welt gemessen am nominalen Bruttoinlandsprodukt?",
+        answer: "Die USA (Stand der letzten Jahre; China im BIP nach Kaufkraft sehr groß)."
+      }
+    ];
+
+    const estimateQuestions = [
+      {
+        question: "Wie viele Neuronen besitzt das menschliche Gehirn ungefähr?",
+        answer: "Rund 80–100 Milliarden Neuronen (Schätzgröße)."
+      },
+      {
+        question: "Um wie viel Prozent ungefähr steigt die Länge eines Stabes aus Stahl bei einer Temperaturerhöhung von 100 °C (linearer Ausdehnungskoeffizient ~1,2 · 10⁻⁵/K)?",
+        answer: "Etwa 0,12 % Längenänderung."
+      },
+      {
+        question: "In welchem Jahr wurde ungefähr der Buchdruck mit beweglichen Metall-Lettern in Europa durch Gutenberg eingeführt?",
+        answer: "Mitte des 15. Jahrhunderts, um 1450."
+      },
+      {
+        question: "Wie viele Liter Blut hat ein erwachsener Mensch ungefähr?",
+        answer: "Etwa 5–6 Liter."
+      },
+      {
+        question: "Wie hoch ist die Lichtgeschwindigkeit im Vakuum ungefähr in km/s?",
+        answer: "Rund 300.000 km/s."
+      },
+      {
+        question: "Wie viele Elektronen hat ein Kohlenstoffatom im Grundzustand?",
+        answer: "Sechs Elektronen."
+      },
+      {
+        question: "Wie viele Einwohner hat die EU (ohne exakten Tagesstand), grob in Millionen?",
+        answer: "Rund 445–450 Millionen."
+      },
+      {
+        question: "Wie hoch ist der Mount Everest ungefähr in Metern?",
+        answer: "Rund 8.848 bis 8.849 Meter."
+      },
+      {
+        question: "Wie viel Prozent Sauerstoff enthält die Luft in Bodennähe ungefähr?",
+        answer: "Rund 21 % Sauerstoff."
+      },
+      {
+        question: "Wie viel Kilojoule Energie entsprechen ungefähr 1 Kilokalorie?",
+        answer: "Etwa 4,2 kJ pro kcal."
+      },
+      {
+        question: "Wie viele Planeten hatte das Sonnensystem inklusive Pluto früher klassisch?",
+        answer: "Neun Planeten (inkl. Pluto)."
+      },
+      {
+        question: "In welchem Jahrhundert begann ungefähr die Industrielle Revolution in Großbritannien?",
+        answer: "Im späten 18. Jahrhundert (also Ende 1700er)."
+      },
+      {
+        question: "Wie viele Jahre beträgt typischerweise eine Amtszeit eines US-Präsidenten?",
+        answer: "Vier Jahre pro Amtszeit."
+      },
+      {
+        question: "Wie viele Basenpaare hat das menschliche Genom ungefähr?",
+        answer: "Rund 3 Milliarden Basenpaare."
+      },
+      {
+        question: "Wie groß ist der Anteil der Ozeane an der Erdoberfläche ungefähr in Prozent?",
+        answer: "Etwa 70 % der Erdoberfläche sind von Ozeanen bedeckt."
+      },
+      {
+        question: "Wie alt ist das Universum ungefähr nach heutigem Stand in Milliarden Jahren?",
+        answer: "Rund 13,8 Milliarden Jahre."
+      },
+      {
+        question: "Wie viele Einwohner hat Deutschland ungefähr pro Quadratkilometer (Bevölkerungsdichte)?",
+        answer: "Etwa 230–240 Einwohner pro km²."
+      },
+      {
+        question: "Wie lange braucht das Licht der Sonne, um die Erde zu erreichen (ungefähr in Minuten)?",
+        answer: "Etwa 8 Minuten und 20 Sekunden."
+      },
+      {
+        question: "Wie viele Chromosomen besitzt eine menschliche Körperzelle (diploid)?",
+        answer: "46 Chromosomen."
+      },
+      {
+        question: "Wie viele Zähne hat ein Erwachsener normalerweise inklusive Weisheitszähnen?",
+        answer: "32 Zähne."
+      }
+    ];
+
+    // -------------------------------
+    // State
+    // -------------------------------
+    let currentMode = "general"; // "general" oder "estimate"
+    let players = [];
+    let livesPerPlayer = 3;
+    let timerSecondsTotal = 0;
+    let timerRemaining = 0;
+    let timerInterval = null;
+    let questionCount = 0;
+    let usedGeneral = new Set();
+    let usedEstimate = new Set();
+    let currentAnswer = "";
+
+    // -------------------------------
+    // DOM
+    // -------------------------------
+    const homeScreen = document.getElementById("homeScreen");
+    const setupScreen = document.getElementById("setupScreen");
+    const gameScreen = document.getElementById("gameScreen");
+
+    const openSetupBtn = document.getElementById("openSetup");
+    const cancelSetupBtn = document.getElementById("cancelSetup");
+    const homeBtn = document.getElementById("homeButton");
+
+    const playerCountInput = document.getElementById("playerCount");
+    const playersInputsContainer = document.getElementById("playersInputs");
+
+    const chipGeneral = document.getElementById("chipGeneral");
+    const chipEstimate = document.getElementById("chipEstimate");
+
+    const startGameBtn = document.getElementById("startGame");
+
+    const modeLabel = document.getElementById("modeLabel");
+    const questionBox = document.getElementById("questionBox");
+    const questionCounterSpan = document.getElementById("questionCounter");
+    const questionPoolLabel = document.getElementById("questionPoolLabel");
+
+    const nextQuestionBtn = document.getElementById("nextQuestion");
+    const showAnswerBtn = document.getElementById("showAnswer");
+    const switchModeInGameBtn = document.getElementById("switchModeInGame");
+
+    const timerDisplay = document.getElementById("timerDisplay");
+    const timerModeText = document.getElementById("timerModeText");
+    const startTimerBtn = document.getElementById("startTimer");
+    const pauseTimerBtn = document.getElementById("pauseTimer");
+    const resetTimerBtn = document.getElementById("resetTimer");
+
+    const playersGrid = document.getElementById("playersGrid");
+    const playersInfo = document.getElementById("playersInfo");
+
+    const statusPill = document.getElementById("statusPill");
+    const statusModeText = document.getElementById("statusModeText");
+    const statusPlayers = document.getElementById("statusPlayers");
+    const statusTimer = document.getElementById("statusTimer");
+
+    const answerOverlay = document.getElementById("answerOverlay");
+    const answerText = document.getElementById("answerText");
+    const closeAnswerBtn = document.getElementById("closeAnswer");
+
+    // -------------------------------
+    // Helper
+    // -------------------------------
+    function showHome() {
+      homeScreen.classList.remove("hidden");
+      setupScreen.classList.add("hidden");
+      gameScreen.classList.add("hidden");
+      stopTimer();
+      updateStatusIdle();
+    }
+
+    function showSetup() {
+      homeScreen.classList.add("hidden");
+      setupScreen.classList.remove("hidden");
+      gameScreen.classList.add("hidden");
+      updatePlayerInputs();
+    }
+
+    function showGame() {
+      homeScreen.classList.add("hidden");
+      setupScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+    }
+
+    function updatePlayerInputs() {
+      const count = Math.max(2, Math.min(12, Number(playerCountInput.value) || 2));
+      playersInputsContainer.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const row = document.createElement("div");
+        row.className = "player-input-row";
+
+        const label = document.createElement("span");
+        label.textContent = (i + 1) + ".";
+        row.appendChild(label);
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = "Spieler " + (i + 1);
+        input.value = players[i]?.name || "";
+        row.appendChild(input);
+
+        playersInputsContainer.appendChild(row);
+      }
+    }
+
+    function getPlayersFromInputs() {
+      const inputs = playersInputsContainer.querySelectorAll("input[type='text']");
+      const result = [];
+      inputs.forEach((input, index) => {
+        const name = (input.value || "").trim() || "Spieler " + (index + 1);
+        result.push({ name, lives: livesPerPlayer });
+      });
+      return result;
+    }
+
+    function activateMode(mode) {
+      currentMode = mode;
+      if (mode === "general") {
+        chipGeneral.classList.add("active");
+        chipEstimate.classList.remove("active");
+        questionPoolLabel.textContent = "Allgemeinwissen";
+        modeLabel.textContent = "Modus: Allgemeinwissen";
+        statusModeText.textContent = "Allgemeinwissen";
+      } else {
+        chipGeneral.classList.remove("active");
+        chipEstimate.classList.add("active");
+        questionPoolLabel.textContent = "Schätzfragen";
+        modeLabel.textContent = "Modus: Schätzfragen";
+        statusModeText.textContent = "Schätzfragen";
+      }
+    }
+
+    function calculateTimerForPlayers(count) {
+      // 45 Sekunden pro Spieler
+      const seconds = Math.max(45, count * 45);
+      return seconds;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function renderTimer() {
+      timerDisplay.textContent = formatTime(timerRemaining);
+      if (timerRemaining <= 0) {
+        timerModeText.textContent = "Zeit abgelaufen";
+      }
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      if (timerRemaining <= 0) {
+        timerRemaining = timerSecondsTotal;
+      }
+      timerModeText.textContent = "Läuft";
+      timerInterval = setInterval(() => {
+        timerRemaining--;
+        renderTimer();
+        if (timerRemaining <= 0) {
+          stopTimer();
+          timerModeText.textContent = "Zeit abgelaufen";
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timerRemaining = timerSecondsTotal;
+      renderTimer();
+      timerModeText.textContent = "Bereit";
+    }
+
+    function updatePlayersGrid() {
+      const rowsContainer = playersGrid;
+      const header = rowsContainer.firstElementChild;
+      rowsContainer.innerHTML = "";
+      rowsContainer.appendChild(header);
+
+      players.forEach((p) => {
+        const row = document.createElement("div");
+        row.className = "player-row";
+        if (p.lives <= 0) row.classList.add("out");
+
+        const left = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "player-name";
+        name.textContent = p.name;
+        left.appendChild(name);
+
+        const life = document.createElement("div");
+        life.className = "life-dots";
+        for (let i = 0; i < livesPerPlayer; i++) {
+          const dot = document.createElement("div");
+          dot.className = "life-dot" + (i < p.lives ? " full" : "");
+          life.appendChild(dot);
+        }
+        left.appendChild(life);
+
+        const right = document.createElement("div");
+        const minusBtn = document.createElement("button");
+        minusBtn.className = "small-btn";
+        minusBtn.textContent = "Leben -1";
+        minusBtn.addEventListener("click", () => {
+          if (p.lives > 0) {
+            p.lives--;
+            updatePlayersGrid();
+          }
+        });
+        right.appendChild(minusBtn);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        rowsContainer.appendChild(row);
+      });
+
+      playersInfo.textContent = players.length + " Spieler · " + livesPerPlayer + " Leben";
+    }
+
+    function getRandomQuestionObj() {
+      let pool, used;
+      if (currentMode === "general") {
+        pool = generalQuestions;
+        used = usedGeneral;
+      } else {
+        pool = estimateQuestions;
+        used = usedEstimate;
+      }
+
+      if (used.size >= pool.length) {
+        used.clear();
+      }
+
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * pool.length);
+      } while (used.has(idx) && used.size < pool.length);
+
+      used.add(idx);
+      return pool[idx];
+    }
+
+    function updateStatusActive() {
+      statusPill.classList.remove("idle");
+      statusPill.textContent = "Live";
+      statusModeText.textContent = currentMode === "general" ? "Allgemeinwissen" : "Schätzfragen";
+      statusPlayers.textContent = players.length.toString();
+      statusTimer.textContent = formatTime(timerSecondsTotal);
+    }
+
+    function updateStatusIdle() {
+      statusPill.classList.add("idle");
+      statusPill.textContent = "Standby";
+      statusModeText.textContent = "–";
+      statusPlayers.textContent = "–";
+      statusTimer.textContent = "–";
+    }
+
+    function openAnswerOverlay() {
+      if (!currentAnswer) {
+        answerText.textContent = "Noch keine Frage gezogen.";
+      } else {
+        answerText.textContent = currentAnswer;
+      }
+      answerOverlay.classList.remove("hidden");
+    }
+
+    function closeAnswerOverlay() {
+      answerOverlay.classList.add("hidden");
+    }
+
+    // -------------------------------
+    // Events
+    // -------------------------------
+    homeBtn.addEventListener("click", showHome);
+    openSetupBtn.addEventListener("click", showSetup);
+    cancelSetupBtn.addEventListener("click", showHome);
+
+    playerCountInput.addEventListener("input", updatePlayerInputs);
+
+    chipGeneral.addEventListener("click", () => activateMode("general"));
+    chipEstimate.addEventListener("click", () => activateMode("estimate"));
+
+    startGameBtn.addEventListener("click", () => {
+      players = getPlayersFromInputs();
+      if (players.length < 2) {
+        alert("Mindestens 2 Spieler.");
+        return;
+      }
+
+      timerSecondsTotal = calculateTimerForPlayers(players.length);
+      timerRemaining = timerSecondsTotal;
+      renderTimer();
+
+      questionCount = 0;
+      questionCounterSpan.textContent = "0";
+      questionBox.innerHTML =
+        '<span class="question-placeholder">Klick auf „Nächste Frage“, um zu starten.</span>';
+      currentAnswer = "";
+
+      updatePlayersGrid();
+      updateStatusActive();
+      showGame();
+    });
+
+    nextQuestionBtn.addEventListener("click", () => {
+      const obj = getRandomQuestionObj();
+      questionBox.textContent = obj.question;
+      currentAnswer = obj.answer || "";
+      questionCount++;
+      questionCounterSpan.textContent = String(questionCount);
+
+      timerRemaining = timerSecondsTotal;
+      renderTimer();
+      stopTimer();
+      startTimer();
+    });
+
+    showAnswerBtn.addEventListener("click", openAnswerOverlay);
+    closeAnswerBtn.addEventListener("click", closeAnswerOverlay);
+    answerOverlay.addEventListener("click", (e) => {
+      if (e.target === answerOverlay) closeAnswerOverlay();
+    });
+
+    switchModeInGameBtn.addEventListener("click", () => {
+      currentMode = currentMode === "general" ? "estimate" : "general";
+      activateMode(currentMode);
+      questionBox.innerHTML =
+        '<span class="question-placeholder">Modus gewechselt – klick auf „Nächste Frage“.</span>';
+      currentAnswer = "";
+    });
+
+    startTimerBtn.addEventListener("click", startTimer);
+    pauseTimerBtn.addEventListener("click", () => {
+      stopTimer();
+      if (timerRemaining > 0) timerModeText.textContent = "Pausiert";
+    });
+    resetTimerBtn.addEventListener("click", resetTimer);
+
+    // Init
+    activateMode("general");
+    updatePlayerInputs();
+    showHome();
+  </script>
+</body>
+</html>
